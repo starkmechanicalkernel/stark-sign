@@ -58,6 +58,6 @@ case ":${PATH}:" in
   *) say ""; say "Add ${DIR} to your PATH, for example:"; say "  echo 'export PATH=\"${DIR}:\${PATH}\"' >> ~/.zshrc && exec zsh" ;;
 esac
 say ""
-say "Open the dashboard:   stark-sign"
-say "Health check:         stark-sign check"
-say "One-off report:       stark-sign snapshot"
+say "Create your key:      stark-sign keygen --name \"Your Name\""
+say "Sign a PDF:           stark-sign sign contract.pdf"
+say "Check a signed PDF:   stark-sign verify contract-signed.pdf"
