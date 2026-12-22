@@ -221,8 +221,10 @@ pub fn find_signatures(bytes: &[u8]) -> Result<Vec<Found>> {
 /// SHA-256 over the two signed ranges, after checking the ranges make sense.
 pub fn signed_digest(bytes: &[u8], br: [usize; 4]) -> Result<Vec<u8>> {
     let [a, b, c, d] = br;
-    if a != 0 || b > c || c.checked_add(d).map_or(true, |e| e > bytes.len()) { bail!("the signed byte ranges are invalid"); }
+    if a != 0 || b + 2 > c || c.checked_add(d).map_or(true, |e| e > bytes.len()) { bail!("the signed byte ranges are invalid"); }
     if bytes.get(b) != Some(&b'<') || bytes.get(c - 1) != Some(&b'>') { bail!("the signed byte ranges don't line up with the signature"); }
+    // Nothing protects the room between the two ranges, so it may hold the signature's digits and nothing else.
+    if !bytes[b + 1..c - 1].iter().all(|x| x.is_ascii_hexdigit() || x.is_ascii_whitespace()) { bail!("something was added in the room kept for the signature"); }
     let mut h = Sha256::new();
     h.update(&bytes[..b]);
     h.update(&bytes[c..c + d]);
